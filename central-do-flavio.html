@@ -1125,11 +1125,14 @@ dialog::backdrop{background:rgba(20,19,17,.6)}
 .qpop button:hover{background:var(--chip)}
 .hero-art{position:absolute;right:0;top:0;height:100%;width:52%;pointer-events:none;
   -webkit-mask:linear-gradient(90deg,transparent,#000 30%);mask:linear-gradient(90deg,transparent,#000 30%)}
-.hero-art .h1{fill:color-mix(in srgb,var(--good) 30%,var(--surface))}
-.hero-art .h2{fill:color-mix(in srgb,var(--good) 55%,var(--surface))}
-.hero-art .h3{fill:var(--good)}
+.hero-art{--hill:#2f5a33}
+:root[data-theme="dark"] .hero-art{--hill:#3e6b45}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero-art{--hill:#3e6b45}}
+.hero-art .h1{fill:color-mix(in srgb,var(--hill) 30%,var(--surface))}
+.hero-art .h2{fill:color-mix(in srgb,var(--hill) 60%,var(--surface))}
+.hero-art .h3{fill:var(--hill)}
 .hero-art .sun{fill:var(--yel)}
-.hero-art .tr{fill:color-mix(in srgb,var(--good) 80%,#000)}
+.hero-art .tr{fill:color-mix(in srgb,var(--hill) 80%,#000)}
 .hero-art .tag{fill:var(--yel);stroke:#141414;stroke-width:2}
 .hero-art .tagt{font:800 22px var(--f-preco);fill:#141414}
 @media (max-width:700px){
@@ -1253,6 +1256,51 @@ dialog::backdrop{background:rgba(20,19,17,.6)}
 @media (max-width:860px){.grp.gx{display:none}.side.open .grp.gx{display:block;order:-1;flex:0 0 100%;padding:12px 10px 4px;cursor:default}.side.open .grp.gx::after{display:none}}
 .nt.novo{border:0;background:var(--chip);color:var(--ink)}
 .nt.novo:hover{background:color-mix(in srgb,var(--ink) 10%,var(--chip))}
+
+/* ===== motion ===== */
+.htag{position:absolute;right:360px;bottom:34px;z-index:1;width:76px;height:52px;background:var(--yel);--c:16px;clip-path:var(--corte);
+  display:grid;place-items:center;transform:rotate(-8deg);box-shadow:inset 0 0 0 2.5px #141414;transform-origin:50% 100%}
+.htag i{position:absolute;left:9px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px #141414}
+.htag span{font:800 24px/1 var(--f-preco);color:#141414;margin-left:12px;display:block}
+#hello .w{display:inline-block}
+@media (max-width:700px){.htag{right:18px;bottom:22px;width:62px;height:42px}.htag span{font-size:19px}}
+@keyframes dotpop{0%{transform:scale(1.8)}45%{transform:scale(.85)}100%{transform:scale(1)}}
+.nav[aria-current="page"]::after{animation:dotpop .36s ease-out}
+@media (prefers-reduced-motion:reduce){.nav[aria-current="page"]::after{animation:none}}
+
+/* ===== microinterações (UI Moments) ===== */
+/* risco desenhado em vez de line-through, para poder animar da esquerda para a direita */
+.tk .pcn,.hrow .pcn{background:linear-gradient(currentColor,currentColor) 0 58%/0% 1.5px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tk.done .pcn,.hrow.done .pcn{text-decoration:none;background-size:100% 1.5px}
+/* pílula que estica entre as abas */
+.goo-box{position:relative;isolation:isolate}
+.goo{position:absolute;z-index:0;pointer-events:none;border-radius:999px;background:var(--tab-on)}
+.goo-box>:not(.goo){position:relative;z-index:1}
+/* odômetro */
+.odo{position:relative;overflow:clip;overflow-clip-margin:4px}
+.odo-i{display:inline-block;vertical-align:bottom}
+.odo-n{display:inline-block}
+.odo-o{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none}
+/* maré dos hábitos de hoje */
+.tide{position:relative;width:44px;height:44px;flex:none;display:inline-grid;place-items:center}
+.tide svg{position:absolute;inset:0;width:100%;height:100%}
+.tide .tbg{fill:var(--chip)}
+.tide .tlv{transform:translateY(var(--lv,40px));transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.tide .tw1{fill:var(--accent-t);animation:onda 3.2s linear infinite}
+.tide .tw2{fill:color-mix(in srgb,var(--accent-t) 40%,var(--chip));animation:onda 4.8s linear infinite reverse}
+.tide.cheia .tw1{fill:var(--good)}
+.tide.cheia .tw2{fill:color-mix(in srgb,var(--good) 40%,var(--chip))}
+.tide b{position:relative;font:800 13px/1 var(--f-preco);color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 2px var(--paper)}
+@keyframes onda{from{transform:translateX(0)}to{transform:translateX(-44px)}}
+.tide.calma .tw1,.tide.calma .tw2{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.tide .tw1,.tide .tw2{animation:none}.tide .tlv{transition:none}}
+
+/* "+ Adicionar": o menu não pode ficar preso dentro do cabeçalho nem embaixo do clima */
+.hero{overflow:visible}
+.hero-art{border-radius:0 24px 24px 0}
+.hero-t:has(.qadd[open]){z-index:6}
+.qpop{z-index:20}
+@media (max-width:700px){.hero-art{border-radius:0 0 24px 24px}}
 
 </style>
 
@@ -2085,9 +2133,9 @@ const STEPS=[1,7,15,30];
 // ---------- views ----------
 const V={};
 let cur=null;
-function go(v){v=v||"inicio";if(v==="revisoes")v="estudar";let h=v;if(/^fin-/.test(v)){FINSUB=v.slice(4);v="financeiro"}else if(v==="financeiro")h="fin-"+FINSUB;if(!V[v])v=h="inicio";cur=v;
+function go(v){v=v||"inicio";if(v==="revisoes")v="estudar";let h=v;if(/^fin-/.test(v)){FINSUB=v.slice(4);v="financeiro"}else if(v==="financeiro")h="fin-"+FINSUB;if(!V[v])v=h="inicio";if(v==="financeiro"&&cur==="financeiro"&&$("#view #finRoot")){window.FINAPI&&window.FINAPI.aba(FINSUB);if(location.hash!=="#"+h)history.replaceState(null,"","#"+h);return}cur=v;
   {const fr=$("#finRoot"),hold=$("#finHold");if(fr&&hold&&fr.parentNode!==hold)hold.appendChild(fr)}$$(".nav[data-v]").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));$("#moreBtn").classList.toggle("on",!!($(`.nav.more[data-v="${v}"]`)));
-  $("#view").innerHTML=""; V[v].mount($("#view")); V[v].update&&V[v].update(); crumb(v);{const sd=$(".side"),ext=["concursos","livros","estatisticas"].includes(v);if(ext)sd.classList.add("xopen");$("#extBtn").setAttribute("aria-expanded",sd.classList.contains("xopen"))}{const pt=$("#planTitle");if(pt)pt.hidden=["agenda","tarefas","habitos","notas","financeiro"].includes(v)}if(location.hash!=="#"+h)history.replaceState(null,"","#"+h); window.scrollTo(0,0); motionIn()}
+  {const ov=$("#view"),nv=ov.cloneNode(false);ov.replaceWith(nv)} V[v].mount($("#view")); V[v].update&&V[v].update(); crumb(v);{const sd=$(".side"),ext=["concursos","livros","estatisticas"].includes(v);if(ext)sd.classList.add("xopen");$("#extBtn").setAttribute("aria-expanded",sd.classList.contains("xopen"))}{const pt=$("#planTitle");if(pt)pt.hidden=["agenda","tarefas","habitos","notas","financeiro"].includes(v)}if(location.hash!=="#"+h)history.replaceState(null,"","#"+h); window.scrollTo(0,0); motionIn()}
 const MOT=matchMedia("(prefers-reduced-motion: no-preference)");
 function motionIn(){if(!MOT.matches)return;const v=$("#view");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin");clearTimeout(motionIn.h);motionIn.h=setTimeout(()=>v.classList.remove("vin"),1000);
   requestAnimationFrame(()=>v.querySelectorAll(".stat .v").forEach(countUp))}
@@ -2131,11 +2179,11 @@ function examRow(x,where,strong){const d=diffDays(dkey(),x.data),k=exKey(x,where
   const when=d===0?"hoje":d===1?"amanhã":`em ${d} dias`;
   return `<div class="row"><span class="dot" style="background:${esc(x.m.cor)}"></span><div class="grow"><div class="t">${where==="ag"?`Prova de ${esc(x.m.nome)} ${when}`:esc(x.m.nome)}</div><div class="m">${esc(x.titulo||"Avaliação")} · ${wk(x.data)}, ${fmtD(x.data)}</div></div><span class="racts">${where==="ex"?`<span class="tag ${d<=2?"bad":d<=6?"warn":""}">${d===0?"hoje":d===1?"amanhã":d+" dias"}</span>`:""}<button class="btn ${strong&&!open?"pink":"soft"} sm" data-prep="${esc(k)}" aria-expanded="${open}" aria-controls="prep-${esc(x.mid)}-${x.i}">${open?"Fechar":"Preparar"}</button></span></div>${open?prepHTML(x):""}`}
 V.inicio={mount(el){el.innerHTML=`<div class="hero"><div class="hero-t"><h1 class="page" id="hello">Início</h1><p class="sub" id="hSum"></p>
-    <details class="qadd"><summary>+ Adicionar</summary><div class="qpop"><button type="button" data-q="tar">Tarefa</button><button type="button" data-q="gasto">Gasto</button><button type="button" data-q="comp">Compromisso</button><button type="button" data-q="nota">Nota</button></div></details></div><div class="hclima" id="hClima" aria-live="polite"></div>${HERO_ART}</div>
+    <details class="qadd"><summary>+ Adicionar</summary><div class="qpop"><button type="button" data-q="tar">Tarefa</button><button type="button" data-q="gasto">Gasto</button><button type="button" data-q="comp">Compromisso</button><button type="button" data-q="nota">Nota</button></div></details></div><div class="hclima" id="hClima" aria-live="polite"></div>${HERO_ART}<div class="htag" id="hTag" aria-hidden="true"><i></i><span>R$</span></div></div>
   <div class="card today" id="hToday"><h3>Hoje</h3><div class="list" id="hComp"></div><div class="list" id="hAgenda"></div></div>
   <div class="grid g3" id="hExtra" style="margin-top:16px">
     <div class="card"><h3>Tarefas de hoje <span class="note" id="hTkN"></span><button class="btn ghost sm" data-go="tarefas">Semana</button></h3><div class="list" id="hTk"></div></div>
-    <div class="card"><h3>Hábitos <span class="note" id="hHbN"></span><button class="btn ghost sm" data-go="habitos">Ver</button></h3><div class="list" id="hHb"></div></div>
+    <div class="card"><h3>Hábitos <span class="tide" id="hTide" role="img" aria-label="Hábitos de hoje"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><clipPath id="tideClip"><circle cx="22" cy="22" r="21"/></clipPath></defs><circle class="tbg" cx="22" cy="22" r="21"/><g clip-path="url(#tideClip)"><g class="tlv"><path class="tw2" d="M0 4 Q11 0 22 4 T44 4 T66 4 T88 4 V60 H0z"/><path class="tw1" d="M0 4 Q11 8 22 4 T44 4 T66 4 T88 4 V60 H0z"/></g></g></svg><b>0%</b></span><span class="note" id="hHbN"></span><button class="btn ghost sm" data-go="habitos">Ver</button></h3><div class="list" id="hHb"></div></div>
     <div class="card cfin"><h3>Dinheiro <button class="btn ghost sm" data-go="financeiro">Abrir</button></h3><div id="hFin"></div></div>
   </div>
   <div class="grid g2" id="hRow" style="margin-top:16px">
@@ -2153,7 +2201,7 @@ V.inicio={mount(el){el.innerHTML=`<div class="hero"><div class="hero-t"><h1 clas
     const pg=e.target.closest("[data-prepgo]");if(pg){if(pg.dataset.prepgo==="sim")prepSim(pg.dataset.mid);else{EST.mat=pg.dataset.mid;EST.grp="";EST.top=null;go("estudar")}return}
     const pr=e.target.closest("[data-prac]");if(pr)practice(pr.dataset.mid,pr.dataset.prac)});},
  update(){
-  const h=new Date().getHours(); $("#hello").textContent=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", Flavio";
+  const h=new Date().getHours(); {const hl=$("#hello"),ht=(h<12?"Bom dia":h<18?"Boa tarde":"Boa noite")+", Flavio";if(hl.dataset.t!==ht){hl.dataset.t=ht;hl.textContent=ht}}
   const t0=dkey(),st=stats(), ex=exams(), rd=revDue(), ap=atvPend();
   const late=rd.filter(r=>r.proxima<t0).length;
   const urgA=ap.filter(a=>a.entrega&&a.entrega<=addDays(t0,1)), exW=ex.filter(x=>diffDays(t0,x.data)<=7);
@@ -2177,7 +2225,7 @@ V.inicio={mount(el){el.innerHTML=`<div class="hero"><div class="hero-t"><h1 clas
   weekChart($("#hWeek"),st); $("#h7").textContent=`hoje ${fmtMin(st.minToday)} · semana ${fmtMin(st.tot.min7)}`;
   $("#hWeekW").hidden=!st.tot.min7; $("#hExW").hidden=!exL.length; $("#hAtvW").hidden=!rest.length;
   $("#hRow").hidden=!exL.length&&!rest.length; $("#hRow").classList.toggle("g2",!!(exL.length&&rest.length));
-  inicioExtras();renderClima();
+  inicioExtras();renderClima();tideSet();inicioIntro();
  }};
 function weekChart(el,st){const ks=[...Array(7)].map((_,i)=>addDays(st.today,i-6));const max=Math.max(60,...ks.map(k=>st.days[k]||0));
   el.innerHTML=ks.map(k=>{const m=st.days[k]||0;return `<div class="wcol${k===st.today?" today":""}"><span class="n mono">${m?fmtMin(m):""}</span><div class="b" style="height:${m/max*100}%"></div><span class="l">${wk(k)}</span></div>`}).join("")}
@@ -3623,6 +3671,100 @@ function renderClima(){const box=$("#hClima");if(!box)return;const w=(S.clima||{
   box.innerHTML=`<div class="hch" id="hHora">${hhmm(now)}</div>${wx}`}
 setInterval(()=>{const e=$("#hHora");if(e)e.textContent=hhmm(new Date())},10000);
 document.addEventListener("click",e=>{if(e.target.closest("#extBtn")){const sd=$(".side");sd.classList.toggle("xopen");$("#extBtn").setAttribute("aria-expanded",sd.classList.contains("xopen"))}});
+
+// ---------- motion (regras tiradas do vídeo da Bitmap) ----------
+// 1 coisa por vez · antecipação e mola · impacto em 1 quadro · quedas aceleram, chegadas desaceleram · texto palavra por palavra
+const MOV=!matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof Element.prototype.animate==="function";
+const EZ={sai:"cubic-bezier(.16,1,.3,1)",cai:"cubic-bezier(.55,0,1,.45)",mola:"cubic-bezier(.34,1.56,.64,1)"};
+let INTRO=false;
+function inicioIntro(){if(INTRO||!MOV||cur!=="inicio")return;const hero=$(".hero");if(!hero)return;INTRO=true;
+  // abertura completa só na 1ª vez do dia; nas outras, só os cartões entram rápido
+  let hoje=false;try{hoje=localStorage.getItem("central-intro")===dkey();localStorage.setItem("central-intro",dkey())}catch{}
+  if(hoje){$$("#view > .card, #view > .grid > .card").forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:300,delay:i*40,easing:EZ.sai,fill:"backwards"}));return}
+  const tag=$("#hTag"),rs=tag&&tag.querySelector("span"),hl=$("#hello");
+  // 1) etiqueta cai em arco, esticada; achata 1 quadro no chão; quica e assenta como mola
+  if(tag)tag.animate([
+    {transform:"translate(140px,-240px) rotate(28deg) scale(.85,1.3)",easing:EZ.cai},
+    {transform:"translate(0,0) rotate(-8deg) scale(.92,1.12)",offset:.22},
+    {transform:"translate(0,6px) rotate(-8deg) scale(1.38,.68)",offset:.27,easing:EZ.sai},
+    {transform:"translate(0,-30px) rotate(-10deg) scale(.94,1.08)",offset:.5,easing:EZ.cai},
+    {transform:"translate(0,0) rotate(-8deg) scale(1.1,.9)",offset:.64,easing:EZ.sai},
+    {transform:"translate(0,-6px) rotate(-8deg) scale(.98,1.02)",offset:.8},
+    {transform:"translate(0,0) rotate(-8deg) scale(1)"}],{duration:900,fill:"backwards"});
+  // 2) "R$" entra de impacto: salta pra 130% de uma vez e volta com mola
+  if(rs)rs.animate([{transform:"scale(0)",offset:0},{transform:"scale(0)",offset:.001},{transform:"scale(1.3)",offset:.002},{transform:"scale(.92)",offset:.55},{transform:"scale(1)"}],{duration:420,delay:760,fill:"backwards",easing:"ease-out"});
+  // 3) saudação palavra por palavra (100 ms entre elas), cada uma sobe um pouco
+  if(hl){const ws=hl.textContent.split(" ");hl.innerHTML=ws.map(w=>`<span class="w">${esc(w)}</span>`).join(" ");
+    hl.querySelectorAll(".w").forEach((w,i)=>w.animate([{opacity:0,transform:"translateY(.35em)"},{opacity:1,transform:"none"}],{duration:380,delay:180+i*100,easing:EZ.sai,fill:"backwards"}))}
+  // 4) o resto do cabeçalho e o clima entram depois, um de cada vez
+  [["#hSum",520],[".qadd",600],["#hClima",420],["#crumb",80]].forEach(([q,d])=>{const e=$(q);if(e)e.animate([{opacity:0,transform:q==="#hClima"?"translateX(24px)":"translateY(8px)"},{opacity:1,transform:"none"}],{duration:450,delay:d,easing:EZ.sai,fill:"backwards"})});
+  // 5) cartões em cascata
+  $$("#view > .card, #view > .grid > .card").forEach((c,i)=>c.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:480,delay:300+i*60,easing:EZ.sai,fill:"backwards"}))}
+// marcar hábito/tarefa: impacto em 1 quadro e volta com mola
+function popImpacto(el){if(!MOV||!el)return;el.animate([{transform:"scale(1.28)"},{transform:"scale(.93)",offset:.45},{transform:"scale(1)"}],{duration:360,easing:"ease-out"})}
+document.addEventListener("click",e=>{const hb=e.target.closest("[data-hb]"),tk=e.target.closest("[data-tkck]");
+  const sel=hb?`[data-hb="${CSS.escape(hb.dataset.hb)}"]`:tk?`[data-tkck="${CSS.escape(tk.dataset.tkck)}"]`:null;if(!sel)return;
+  const marcou=hb?!hb.classList.contains("on"):tk.getAttribute("aria-pressed")!=="true";if(!marcou)return;
+  setTimeout(()=>{$$(sel).forEach(popImpacto)},40)});
+
+// não recriar o conteúdo de um elemento do #view com o mesmo HTML: a confirmação do banco chega depois e
+// redesenhava tudo igual, cortando as animações no meio (risco, maré, linhas deslizando)
+{const D=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML"),LH=new WeakMap();
+ Object.defineProperty(Element.prototype,"innerHTML",{configurable:true,get(){return D.get.call(this)},
+  set(v){if(typeof v==="string"&&LH.get(this)===v&&this.isConnected&&!/<(input|textarea|select)/i.test(v)&&this.closest("#view")&&D.get.call(this).length)return;LH.set(this,v);D.set.call(this,v)}})}
+// ---------- microinterações (UI Moments): risco, aba que estica, números que rolam, maré ----------
+// 1) Checklist: ao marcar como feita, o risco atravessa o título da esquerda para a direita (~0,22 s)
+document.addEventListener("click",e=>{const tk=e.target.closest("[data-tkck]");if(!tk||!MOV)return;if(tk.getAttribute("aria-pressed")==="true")return;const id=tk.dataset.tkck;
+  // posição de cada linha antes: depois que o risco passa, as linhas deslizam para a nova ordem (em vez de pular)
+  const antes=new Map();$$("[data-tkck]").forEach(b=>{const r=b.closest(".tk,.hrow");if(r)antes.set(b.dataset.tkck+"|"+(r.closest("#hTk")?"h":"t"),r.getBoundingClientRect().top)});
+  requestAnimationFrame(()=>{$$("[data-tkck]").forEach(b=>{const r=b.closest(".tk,.hrow");if(!r)return;const y0=antes.get(b.dataset.tkck+"|"+(r.closest("#hTk")?"h":"t"));if(y0==null)return;const dy=y0-r.getBoundingClientRect().top;if(Math.abs(dy)<2)return;
+    const eu=b.dataset.tkck===id;r.style.position="relative";if(eu){r.style.zIndex=2;r.style.background=r.classList.contains("tk")?"var(--paper)":"var(--surface)"}
+    const a=r.animate([{transform:`translateY(${dy}px)`,easing:"linear"},{transform:`translateY(${dy}px)`,offset:.45,easing:EZ.sai},{transform:"none"}],{duration:620});a.onfinish=a.oncancel=()=>{r.style.zIndex="";r.style.background=""}})});
+  requestAnimationFrame(()=>$$(`[data-tkck="${CSS.escape(id)}"]`).forEach(b=>{const card=b.closest(".tk,.hrow");const t=card&&card.querySelector(".pcn");if(!t)return;
+    t.animate([{backgroundSize:"0% 1.5px",color:"var(--ink)",easing:"cubic-bezier(.4,0,.2,1)"},{backgroundSize:"100% 1.5px",color:"var(--ink)",offset:.62},{backgroundSize:"100% 1.5px"}],{duration:440});
+    card.animate([{opacity:1},{opacity:1,offset:.6},{opacity:.72}],{duration:440})}))},true);
+// 2) Gooey: a pílula da aba ativa estica até a aba nova e encolhe nela (~0,34 s)
+const TABSEL=".tabs button,.seg button,.fabas .fnav";
+function tabOn(b){return b&&(b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||b.getAttribute("aria-current")==="page")}
+document.addEventListener("click",e=>{if(!MOV)return;const b=e.target.closest(TABSEL);if(!b||tabOn(b))return;const box=b.parentElement;const old=[...box.children].find(tabOn);if(!old)return;
+  const B0=box.getBoundingClientRect(),sl0=box.scrollLeft,rel=r=>({left:r.left-B0.left+sl0,right:r.right-B0.left+sl0,top:r.top-B0.top,width:r.width,height:r.height});const r0=rel(old.getBoundingClientRect()),R1=b.getBoundingClientRect(),r1=rel(R1),cx=R1.left+R1.width/2,cy=R1.top+R1.height/2;
+  setTimeout(()=>{const nb=document.elementFromPoint(cx,cy);const n=nb&&nb.closest(TABSEL);if(!n||!tabOn(n))return;
+    const bx=n.parentElement,ox=0,oy=0;
+    const g=document.createElement("div");g.className="goo";bx.classList.add("goo-box");bx.appendChild(g);
+    const L=Math.min(r0.left,r1.left),R=Math.max(r0.right,r1.right),h=r1.height,y=r1.top-oy;
+    const fr=(x,w,hh)=>({left:(x-ox)+"px",top:(y+(h-hh)/2)+"px",width:w+"px",height:hh+"px"});
+    n.style.background="transparent";n.classList.add("goo-on");
+    const ob=[...bx.children].find(x=>x!==n&&x.matches&&x.matches(TABSEL)&&Math.abs(x.getBoundingClientRect().left-(B0.left+r0.left-sl0))<4);
+    if(ob)ob.animate([{color:getComputedStyle(n).color},{color:getComputedStyle(n).color,offset:.35},{color:getComputedStyle(ob).color}],{duration:340});
+    const a=g.animate([{...fr(r0.left,r0.width,h),easing:EZ.cai},{...fr(L,R-L,h*.82),offset:.45,easing:EZ.sai},{...fr(r1.left-2,r1.width+4,h),offset:.8,easing:"ease-out"},fr(r1.left,r1.width,h)],{duration:340});
+    a.onfinish=a.oncancel=()=>{g.remove();n.style.background="";n.classList.remove("goo-on");bx.classList.remove("goo-box")}},20)},true);
+// 3) Odômetro: quando um número muda, o antigo sobe e sai e o novo entra por baixo (~0,26 s)
+const ODOH=new Map(),ODO=new Map(),ODOSEL=["#hTkN","#hHbN","#hTide b","#hFin b"]; // os números do Financeiro já têm a contagem própria dele (0,6 s): não rolar por cima
+function numDe(t){const m=String(t).replace(/\./g,"").replace(",",".").match(/-?\d+(\.\d+)?/);return m?+m[0]:NaN}
+function odoScan(){ODOSEL.forEach(sel=>$$(sel).forEach((el,i)=>{const k=sel+"#"+i,wn=el.querySelector(".odo-n"),txt=wn?el.dataset.odo:el.textContent,hh=wn?wn.innerHTML:el.innerHTML,now=performance.now(),rec=ODO.get(k);
+  if(!rec){ODO.set(k,{txt,hh,t:now});return}if(rec.txt===txt)return;
+  // valor que ficou parado mais de 150 ms é o "de verdade"; trocas mais rápidas (o Financeiro carregando) não contam
+  const st=now-rec.t>150?rec:(ODOH.get(k)||rec);if(now-rec.t>150)ODOH.set(k,rec);ODO.set(k,{txt,hh,t:now});const p=st.txt,ph=st.hh;if(p===txt)return;
+  if(!MOV||!el.isConnected||el.offsetParent===null)return;
+  const sobe=numDe(txt)>=numDe(p),html=el.innerHTML;el.dataset.odo=txt;el.classList.add("odo");if(getComputedStyle(el).display==="inline")el.classList.add("odo-i");
+  el.innerHTML=`<span class="odo-n">${html}</span><span class="odo-o" aria-hidden="true"></span>`;el.lastChild.innerHTML=ph;
+  const d=sobe?1:-1;
+  el.firstChild.animate([{transform:`translateY(${50*d}%)`,opacity:0,filter:"blur(2px)"},{transform:"none",opacity:1,filter:"none"}],{duration:240,delay:90,easing:EZ.sai,fill:"backwards"});
+  const o=el.lastChild.animate([{transform:"none",opacity:1},{transform:`translateY(${-50*d}%)`,opacity:0,filter:"blur(2px)"}],{duration:110,easing:EZ.cai,fill:"forwards"});
+  o.onfinish=()=>{if(el.lastChild&&el.lastChild.classList&&el.lastChild.classList.contains("odo-o"))el.lastChild.remove()}}))}
+{let pend=0;const mo=new MutationObserver(()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;odoScan()})});
+ mo.observe(document.body,{childList:true,subtree:true,characterData:true});}
+// 4) Maré: o círculo dos hábitos de hoje enche como água
+let TIDE_F=null,TIDE_T=0;
+function tideSet(){const el=$("#hTide");if(!el)return;const{hs,ok}=habHoje();el.hidden=!hs.length;const f=hs.length?ok/hs.length:0;
+  const prev=TIDE_F;TIDE_F=f;
+  if(el.dataset.f!==String(f)){const novo=el.dataset.f===undefined;el.dataset.f=f;
+    if(novo&&(prev===null||prev===f))el.classList.add("calma");
+    else{el.classList.remove("calma");clearTimeout(TIDE_T);TIDE_T=setTimeout(()=>{const e=$("#hTide");if(e)e.classList.add("calma")},4000)}}
+  el.style.setProperty("--lv",(44*(1-f)-4).toFixed(1)+"px");el.classList.toggle("cheia",f>=1);const b=el.querySelector("b"),t=Math.round(f*100)+"%";if(b.dataset.odo!==t&&b.textContent!==t)b.textContent=t;el.setAttribute("aria-label",`Hábitos de hoje: ${t}`)}
+// fecha o menu "+ Adicionar" ao clicar fora ou apertar Esc
+document.addEventListener("click",e=>{$$(".qadd[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".qadd[open]").forEach(d=>{d.open=false;d.querySelector("summary").focus()})});
 
 // ---------- início ----------
 go(location.hash.slice(1)||"inicio");
