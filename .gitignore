@@ -1,0 +1,11 @@
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Estado local de ferramentas
+.archify/
+node_modules/
+
+# Capturas de revisão: podem mostrar dados reais, ficam só neste computador
+.impeccable/review/
