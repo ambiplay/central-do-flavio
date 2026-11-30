@@ -1302,6 +1302,16 @@ dialog::backdrop{background:rgba(20,19,17,.6)}
 .qpop{z-index:20}
 @media (max-width:700px){.hero-art{border-radius:0 0 24px 24px}}
 
+/* fotos da resolução na conversa */
+.dvimgs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.dvimgs img{width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:var(--chip)}
+.dvimgs a:focus-visible{outline:3px solid var(--focus);border-radius:10px}
+.au-me .dvimgs{margin-top:6px}
+.au-lido{margin-top:6px;font-style:italic}
+.fotobtns{display:inline-flex;gap:8px;flex-wrap:wrap}
+.fotobtn{cursor:pointer;position:relative}
+.fotobtn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+
 </style>
 
 <div class="app">
@@ -2270,9 +2280,9 @@ function newReview(materia,assunto,first=1,topicoId=""){put("revisoes",uid(),{ma
 const DV={busy:false};
 function threadHTML(kind,id,conv){
   return `<div class="card dv" style="margin-top:16px" data-kind="${kind}" data-id="${esc(id)}"><h3>Dúvidas e comentários ${conv.length?`<span class="note">${conv.length}</span>`:""}</h3>
-  <div class="dvlist" id="dvList">${conv.map(m=>`<div class="msg ${m.r==="claude"?"ai":"me"}"><div class="who">${m.r==="claude"?"Claude":"Você"} · ${fmtD(m.d)}</div><div class="txt">${esc(m.t)}</div></div>`).join("")||`<div class="note">Escreva sua dúvida sobre ${kind==="questoes"?"a questão ou um passo da resolução":kind==="atividades"?"como fazer a atividade ou como a resposta foi feita (por que tal passo, de onde saiu tal fórmula)":"este tópico"}. ${SAMPLE?"O Claude responde aqui, olhando o enunciado e a resolução, e a conversa fica salva.":"Fica salva junto da questão."}</div>`}</div>
+  <div class="dvlist" id="dvList">${conv.map(m=>`<div class="msg ${m.r==="claude"?"ai":"me"}"><div class="who">${m.r==="claude"?"Claude":"Você"} · ${fmtD(m.d)}</div>${(m.img||[]).length?`<div class="dvimgs">${m.img.map(a=>`<a href="/_blob/${esc(a)}" target="_blank" rel="noopener"><img src="/_blob/${esc(a)}" alt="Foto da resolução" loading="lazy"></a>`).join("")}</div>`:""}<div class="txt">${esc(m.t)}</div></div>`).join("")||`<div class="note">Escreva sua dúvida sobre ${kind==="questoes"?"a questão ou um passo da resolução":kind==="atividades"?"como fazer a atividade ou como a resposta foi feita (por que tal passo, de onde saiu tal fórmula)":"este tópico"}. ${SAMPLE?"O Claude responde aqui, olhando o enunciado e a resolução, e a conversa fica salva.":"Fica salva junto da questão."}</div>`}</div>
   <label class="field" style="margin-top:8px"><span class="sr">Sua dúvida</span><textarea class="inp" id="dvTxt" placeholder="${kind==="questoes"?"Ex.: no passo 1, por que b = (x − y)/2?":kind==="atividades"?"Ex.: na questão 2, de onde saiu essa fórmula?":"Ex.: qual a diferença entre núcleo e imagem?"}"></textarea></label>
-  <div class="dvact">${SAMPLE?`<button class="btn pink sm" data-dv="ask">Perguntar ao Claude</button>`:""}<button class="btn soft sm" data-dv="note">Só anotar</button>${conv.length?`<button class="btn ghost sm" data-dv="clear">Limpar conversa</button>`:""}</div></div>`}
+  <div class="dvact">${SAMPLE?`<button class="btn pink sm" data-dv="ask">Perguntar ao Claude</button>`:""}${SAMPLE&&kind!=="topicos"?`<span class="fotobtns" data-foto="dv"><label class="btn soft sm fotobtn">📷 Foto da resolução<input type="file" class="offs dvFotoIn" accept="image/*" capture="environment"></label><label class="btn soft sm fotobtn">🖼 Galeria<input type="file" class="offs dvFotoIn" accept="image/*" multiple></label></span>`:""}<button class="btn soft sm" data-dv="note">Só anotar</button>${conv.length?`<button class="btn ghost sm" data-dv="clear">Limpar conversa</button>`:""}</div></div>`}
 function dvContext(kind,doc,answered){const m=mat(doc.materia).nome;
   const base=`Você é tutor do Flavio, estudante de Ciências e Tecnologia na UFRN, na disciplina ${m}. Responda em português do Brasil, de forma direta, passo a passo, mostrando todas as contas intermediárias. Use texto simples: sem Markdown, sem LaTeX; escreva fórmulas com símbolos como ², √, ⟨ ⟩, ⇒, ≠. Se a resolução de referência tiver erro, diga claramente onde. Se a pergunta fugir do assunto, responda brevemente e volte ao tema.`;
   if(kind==="atividades")return `${base}\nÉ uma atividade avaliativa da faculdade. Este espaço é para DÚVIDAS: explique como fazer a atividade e, quando o aluno perguntar sobre a resposta já escrita, explique passo a passo como ela foi feita (raciocínio, fórmulas usadas, de onde saiu cada valor). Não reescreva a resposta inteira aqui, a menos que o aluno peça; se achar um erro nela, aponte e diga como corrigir. Se o aluno pedir respostas, responda de forma completa e correta, e sugira que ele confira com o material e escreva com as próprias palavras. Só deixe de redigir o texto final quando o enunciado PROIBIR explicitamente texto gerado por IA; nesse caso explique isso em uma frase e ajude com roteiro, revisão e explicações.\n\nATIVIDADE: ${doc.titulo} (${doc.tipo||"atividade"})${doc.entrega?"\nPRAZO: "+fmtD(doc.entrega):""}\n\nENUNCIADO / ORIENTAÇÕES:\n${doc.enunciado||"(não cadastrado)"}\n\nRESPOSTA ATUAL (pode ter sido escrita pelo Claude com o botão Responder atividade):\n${doc.resposta||"(vazio)"}`;
@@ -2311,24 +2321,25 @@ MÉTODO (siga sempre):
 2. Em cada etapa, explique um pedaço curto (no máximo uns 15 linhas): definição, intuição e um exemplo. Quando houver conta, mostre todos os passos intermediários. Depois faça UMA pergunta curta que verifique se ele entendeu aquela ideia (conceitual ou uma conta pequena), respondível em poucas linhas, sem múltipla escolha.
 3. Quando ele responder, avalie com rigor. Se estiver correto, confirme em uma ou duas frases (aponte deslizes de notação, se houver) e avance para a próxima etapa. Se estiver errado, incompleto, ou ele disser que não sabe: NÃO avance. Diga com gentileza o que faltou ou onde errou, explique o MESMO ponto de OUTRO jeito (outra analogia, outro exemplo, outra ordem de raciocínio, um exemplo numérico se antes foi abstrato) e faça uma pergunta NOVA sobre o mesmo ponto. Se ele errar duas vezes seguidas a mesma etapa, divida o ponto em passos menores e faça uma pergunta mais guiada.
 4. Nunca entregue a resposta da pergunta atual antes de ele tentar. Depois que ele errar, você pode mostrar a resolução correta dentro da nova explicação.
+4b. A resposta pode vir em FOTO do caderno (resolução à mão). Leia com atenção a letra e as contas; se alguma parte estiver ilegível, diga qual no comentário e avalie o resto. Avalie o raciocínio todo, não só o número final.
 5. Se a mensagem do aluno for exatamente "PULAR ETAPA", ele já domina aquela parte: não avalie ("avaliacao": null), não repita a explicação e siga direto para a PRÓXIMA etapa (nova explicação e nova pergunta). Se era a última etapa, encerre com "fim": true e o resumo. Pode ajustar o plano de etapas se ele pular várias seguidas (parta do nível dele).
 6. Ao acertar a última etapa, encerre: "fim": true, com um resumo final dos pontos principais (fórmulas incluídas) e o que ele deve praticar em seguida.
 ${FMT} Para fórmulas destacadas, comece a linha com "> ".
 ${t&&t.conteudo?`MATERIAL DO TÓPICO (use como base e siga a notação dele):\n<<<\n${String(t.conteudo).slice(0,14000)}\n>>>\n`:""}${t&&t.notas?`ANOTAÇÕES DO ALUNO: ${String(t.notas).slice(0,1500)}\n`:""}${a.foco?`O QUE O ALUNO PEDIU: ${a.foco}\n`:""}
 Responda SEMPRE só com um objeto JSON, sem nada fora dele:
-{"avaliacao": null na primeira mensagem; depois {"correto": true ou false, "comentario": "1 a 3 frases sobre a resposta dele"}, "etapa": número da etapa que a explicação abaixo ensina, "total": total de etapas planejadas, "titulo": "nome curto da etapa", "explicacao": "o trecho explicado (ou o mesmo ponto explicado de outro jeito, se ele errou); use '## ' para subtítulo, '• ' para itens, '> ' para fórmulas", "pergunta": "a pergunta (vazia se fim)", "fim": false, "resumo": "só no fim"}`}
+{"avaliacao": null na primeira mensagem; depois {"correto": true ou false, "comentario": "1 a 3 frases sobre a resposta dele"}, "etapa": número da etapa que a explicação abaixo ensina, "total": total de etapas planejadas, "titulo": "nome curto da etapa", "explicacao": "o trecho explicado (ou o mesmo ponto explicado de outro jeito, se ele errou); use '## ' para subtítulo, '• ' para itens, '> ' para fórmulas", "pergunta": "a pergunta (vazia se fim)", "fim": false, "resumo": "só no fim", "leitura": "se a resposta dele veio em FOTO, transcreva aqui em poucas linhas o que ele escreveu; senão \"\""}`}
 function auMsgs(a){const out=[{role:"user",content:auIntro(a)+"\n\nComece a aula pela etapa 1."}];
-  a.msgs.slice(-30).forEach(m=>out.push(m.r==="claude"?{role:"assistant",content:JSON.stringify(m.o)}:{role:"user",content:m.t==="Não sei"?"Não sei responder. Explique de outro jeito.":m.t==="__pular__"?"PULAR ETAPA":"Minha resposta: "+m.t}));
+  a.msgs.slice(-30).forEach(m=>out.push(m.r==="claude"?{role:"assistant",content:JSON.stringify(m.o)}:{role:"user",content:m.foto?(m.leitura?"Minha resposta (foi uma foto do caderno; transcrição): "+m.leitura:"Minha resposta está na FOTO anexada (resolução à mão)."+(m.t?" Observação: "+m.t:"")):m.t==="Não sei"?"Não sei responder. Explique de outro jeito.":m.t==="__pular__"?"PULAR ETAPA":"Minha resposta: "+m.t}));
   return out}
 const auStr=(v,n)=>String(v??"").slice(0,n);
-async function auCall(id){const a=S.aulas[id];if(!a||!SAMPLE||AU.busy)return;AU.busy=id;AU.err="";V.estudar.update();
-  try{const o=await SAMPLE.json(auMsgs(a),{modelTier:"default",cache:false});
+async function auCall(id,imgs){imgs=imgs||(AU.fotos&&AU.fotos[id])||null;const a=S.aulas[id];if(!a||!SAMPLE||AU.busy)return;AU.busy=id;AU.err="";V.estudar.update();
+  try{const o=await SAMPLE.json(auMsgs(a),{modelTier:imgs&&imgs.length?"complex":"default",cache:false,...(imgs&&imgs.length?{images:imgs}:{})});if(AU.fotos)delete AU.fotos[id];
     if(!o||typeof o!=="object"||!(o.explicacao||o.pergunta||o.resumo))throw {code:"invalid_json"};
     const av=o.avaliacao&&typeof o.avaliacao==="object"?{correto:!!o.avaliacao.correto,comentario:auStr(o.avaliacao.comentario,1500)}:null;
     const c={avaliacao:av,etapa:+o.etapa||a.etapa||1,total:+o.total||a.total||0,titulo:auStr(o.titulo,120),explicacao:auStr(o.explicacao,9000),pergunta:auStr(o.pergunta,2500),fim:!!o.fim,resumo:auStr(o.resumo,6000)};
-    const a2=S.aulas[id]||a;
+    const a2=S.aulas[id]||a;let ms=a2.msgs;{const li=ms.length-1;if(o.leitura&&ms[li]&&ms[li].r==="eu"&&ms[li].foto&&!ms[li].leitura){ms=[...ms];ms[li]={...ms[li],leitura:auStr(o.leitura,1500)}}}
     AU.busy=null;AU.scroll=true;
-    put("aulas",id,{...a2,msgs:[...a2.msgs,{r:"claude",o:c,d:dkey()}].slice(-60),etapa:c.etapa,total:Math.max(c.total,c.etapa),fim:c.fim,acertos:(a2.acertos||0)+(av&&av.correto?1:0),erros:(a2.erros||0)+(av&&!av.correto?1:0),atualizada:Date.now()})}
+    put("aulas",id,{...a2,msgs:[...ms,{r:"claude",o:c,d:dkey()}].slice(-60),etapa:c.etapa,total:Math.max(c.total,c.etapa),fim:c.fim,acertos:(a2.acertos||0)+(av&&av.correto?1:0),erros:(a2.erros||0)+(av&&!av.correto?1:0),atualizada:Date.now()})}
   catch(e){AU.busy=null;AU.err=jobErr(e);V.estudar.update()}}
 function auStart(tid,again){const t=S.topicos[tid];if(!t)return;const id=auId(tid);EST.aula=true;EST.livre=null;
   if(!S.aulas[id]||again){put("aulas",id,{topicoId:tid,materia:t.materia,titulo:t.titulo,msgs:[],etapa:0,total:0,acertos:0,erros:0,fim:false,criada:Date.now(),atualizada:Date.now()});
@@ -2352,7 +2363,7 @@ function auHTML(id){const a=S.aulas[id];if(!a)return "";const t=a.topicoId&&S.to
       if(o.explicacao)h+=`<div>${o.titulo||o.etapa?`<div class="note mono">Etapa ${o.etapa||"?"}${a.total?" de "+a.total:""}${o.titulo?" · "+esc(o.titulo):""}</div>`:""}<div class="prose">${rich(o.explicacao)}</div></div>`;
       if(o.pergunta&&!o.fim)h+=`<div class="au-q"><span class="k">Pergunta</span><div class="prose">${rich(o.pergunta)}</div></div>`;
       if(o.fim)h+=`<div class="au-end"><h3>Aula concluída</h3><div class="prose">${rich(o.resumo||"")}</div></div>`}
-    h+=st.ans.map(m=>m.t==="__pular__"?`<div class="au-me au-skip">⏭ Pulei esta parte (já sabia)</div>`:`<div class="au-me"><div class="who">Sua resposta</div>${esc(m.t)}</div>`).join("");
+    h+=st.ans.map(m=>m.t==="__pular__"?`<div class="au-me au-skip">⏭ Pulei esta parte (já sabia)</div>`:`<div class="au-me"><div class="who">Sua resposta${m.foto?" (foto)":""}</div>${(m.img||[]).length?`<div class="dvimgs">${m.img.map(a=>`<a href="/_blob/${esc(a)}" target="_blank" rel="noopener"><img src="/_blob/${esc(a)}" alt="Foto da resolução" loading="lazy"></a>`).join("")}</div>`:""}${esc(m.t)}${m.leitura?`<div class="note au-lido">O Claude leu: ${esc(m.leitura)}</div>`:""}</div>`).join("");
     return `<div class="au-step"${i===steps.length-1?' id="auLast"':""}>${h}</div>`}).join("");
   let box="";
   if(AU.busy===id)box=`<div class="au-wait"><i></i>${a.msgs.length?"O Claude está corrigindo e preparando a próxima parte…":"O Claude está montando a aula…"}</div>`;
@@ -2360,7 +2371,7 @@ function auHTML(id){const a=S.aulas[id];if(!a)return "";const t=a.topicoId&&S.to
   else if(!last||last.r==="eu")box=`<div class="au-box"><button class="btn sm" data-e="auRetry" data-id="${esc(id)}">${last?"Enviar resposta de novo":"Começar a aula"}</button></div>`;
   else if(done){const nq=t?nQ({id:a.topicoId,...t}):0;box=`<div class="au-box"><div class="dvact">${t&&!["entendi","dominado"].includes(t.status)?`<button class="btn sm" data-e="auOk" data-id="${esc(id)}">Marcar como “Entendi”</button>`:""}${nq?`<button class="btn pink sm" data-e="prac">Praticar ${nq} questões</button>`:""}<button class="btn ghost sm" data-e="auRestart" data-id="${esc(id)}">Refazer a aula</button></div></div>`}
   else box=`<div class="au-box"><label class="field"><span class="sr">Sua resposta</span><textarea class="inp" id="auTxt" rows="3" placeholder="Escreva sua resposta (Ctrl+Enter envia)"></textarea></label>
-   <div class="dvact"><button class="btn pink sm" data-e="auSend" data-id="${esc(id)}">Responder</button><button class="btn ghost sm" data-e="auIdk" data-id="${esc(id)}">Não sei, explica de outro jeito</button><button class="btn soft sm" data-e="auSkip" data-id="${esc(id)}" title="Avança para a próxima etapa sem responder" style="margin-left:auto">Já sei isso, pular ⏭</button></div></div>`;
+   <div class="dvact"><button class="btn pink sm" data-e="auSend" data-id="${esc(id)}">Responder</button>${SAMPLE?`<span class="fotobtns" data-foto="au" data-id="${esc(id)}"><label class="btn sm fotobtn">📷 Tirar foto<input type="file" class="offs auFotoIn" data-id="${esc(id)}" accept="image/*" capture="environment"></label><label class="btn soft sm fotobtn">🖼 Galeria<input type="file" class="offs auFotoIn" data-id="${esc(id)}" accept="image/*" multiple></label></span>`:""}<button class="btn ghost sm" data-e="auIdk" data-id="${esc(id)}">Não sei, explica de outro jeito</button><button class="btn soft sm" data-e="auSkip" data-id="${esc(id)}" title="Avança para a próxima etapa sem responder" style="margin-left:auto">Já sei isso, pular ⏭</button></div></div>`;
   return `<div class="au-head"><div class="bar"><i style="width:${pr}%;background:var(--good)"></i></div><span class="note mono">${a.total?`etapa ${done?a.total:a.etapa||1} de ${a.total}`:"começando"} · ${a.acertos||0} acertos · ${a.erros||0} erros${a.pulos?` · ${a.pulos} pulada${a.pulos>1?"s":""}`:""}</span></div>
    <div class="au-chat">${body}</div>${box}`}
 document.addEventListener("keydown",e=>{if(e.target.id==="auTxt"&&e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();const b=$("[data-e=auSend]");b&&b.click()}});
@@ -3765,6 +3776,67 @@ function tideSet(){const el=$("#hTide");if(!el)return;const{hs,ok}=habHoje();el.
 // fecha o menu "+ Adicionar" ao clicar fora ou apertar Esc
 document.addEventListener("click",e=>{$$(".qadd[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".qadd[open]").forEach(d=>{d.open=false;d.querySelector("summary").focus()})});
+
+// ---------- corrigir a foto da resolução feita à mão ----------
+
+document.addEventListener("change",e=>{if(!e.target.classList||!e.target.classList.contains("dvFotoIn"))return;const fs=[...e.target.files];e.target.value="";const box=e.target.closest(".dv");if(box&&fs.length)dvFoto(box,fs)});
+async function dvFoto(box,files){const kind=box.dataset.kind,id=box.dataset.id,doc=S[kind][id];if(!doc||!SAMPLE||DV.busy)return;
+  let lim=0;try{const L=await SAMPLE.limits();lim=L&&L.images?Math.min(L.images.maxCount||0,4):0}catch{}
+  if(!lim){toast("O Claude não consegue ver fotos nesta página. Abra pelo claude.ai no navegador.");return}
+  files=files.slice(0,lim);DV.busy=true;$$("[data-dv]",box).forEach(b=>b.disabled=true);
+  const ta=$("#dvTxt",box),obs=ta.value.trim();ta.value="";
+  const list=$("#dvList",box);list.querySelector(".note")&&list.querySelector(".note").remove();
+  list.insertAdjacentHTML("beforeend",`<div class="msg me"><div class="who">Você · ${fmtD(dkey())}</div><div class="dvimgs"></div><div class="txt">📷 Minha resolução${obs?": "+esc(obs):""}</div></div><div class="msg ai"><div class="who">Claude</div><div class="txt">Preparando a foto…</div></div>`);
+  const out=list.lastElementChild.querySelector(".txt"),thumbs=list.lastElementChild.previousElementSibling.querySelector(".dvimgs");list.scrollTop=list.scrollHeight;
+  const imgs=[];for(const f of files){try{imgs.push(await toJpeg(f,2000))}catch{const nf=await normFile(f);if(!nf.err&&nf.type.startsWith("image/"))imgs.push(nf.blob)}}
+  if(!imgs.length){out.textContent="Não consegui abrir essa foto. Tente tirar de novo ou mandar um print.";DV.busy=false;$$("[data-dv]",box).forEach(b=>b.disabled=false);return}
+  imgs.forEach(b=>{const u=URL.createObjectURL(b);thumbs.insertAdjacentHTML("beforeend",`<img src="${u}" alt="Foto da resolução">`)});
+  // guarda a foto junto da questão (se a página puder guardar arquivos)
+  const ids=[];if(assets){for(const b of imgs){try{const r=await assets.upload(b,{type:"image/jpeg"});ids.push(r.id)}catch{}}}
+  const msg={r:"eu",t:"📷 Minha resolução"+(obs?": "+obs:""),d:dkey()};if(ids.length)msg.img=ids;
+  const conv=[...(doc.conversa||[]),msg].slice(-40);S[kind][id]={...doc,conversa:conv};
+  const pedido=`O aluno mandou ${imgs.length>1?imgs.length+" fotos":"uma foto"} da resolução que fez à mão${obs?` e escreveu: "${obs}"`:""}. Corrija:
+1. Transcreva em poucas linhas o que ele fez (se alguma parte estiver ilegível, diga qual e continue com o resto).
+2. Confira passo a passo, comparando com o gabarito e a resolução de referência acima, se existirem; se não existirem, resolva você mesmo para comparar.
+3. Aponte cada erro: em que passo está, o que foi feito e o que seria o certo. Diferencie erro de conta, de conceito e de unidade/sinal.
+4. Diga se o resultado final está certo.
+5. Termine com uma linha "Veredito: CERTO", "Veredito: PARCIAL" ou "Veredito: ERRADO", seguida de uma dica curta para não repetir o erro.`;
+  out.textContent="O Claude está lendo a sua letra…";let answer="";
+  try{const msgs=dvMessages(dvContext(kind,doc,true),[...(doc.conversa||[])]);msgs.push({role:"user",content:pedido});
+    if(msgs.length>1&&msgs[msgs.length-2].role==="user"){const u=msgs.pop();msgs[msgs.length-1].content+="\n\n---\n"+u.content}
+    const r=await SAMPLE(msgs,{cache:false,modelTier:"complex",images:imgs,onText:({text})=>{out.textContent=text;list.scrollTop=list.scrollHeight}});answer=r.text;if(r.truncated)answer+="\n\n(resposta cortada; peça para continuar)"}
+  catch(e){out.textContent=e&&e.code==="rate_limited"?"Muitas perguntas seguidas. Espere um pouco e mande a foto de novo.":e&&e.code==="not_granted"?"A permissão para o Claude ver fotos nesta página não foi dada.":"Não consegui corrigir agora. Tente de novo."}
+  DV.busy=false;$$("[data-dv]",box).forEach(b=>b.disabled=false);
+  const d2=S[kind][id]||doc;put(kind,id,{...d2,conversa:answer?[...conv,{r:"claude",t:answer,d:dkey()}].slice(-40):conv});
+  if(answer&&kind==="questoes"){const v=(answer.match(/Veredito:\s*(CERTO|PARCIAL|ERRADO)/i)||[])[1];if(v)toast(`Veredito do Claude: ${v.toLowerCase()}`)}}
+
+// ---------- aula guiada: responder com foto ----------
+
+document.addEventListener("change",e=>{if(!e.target.classList||!e.target.classList.contains("auFotoIn"))return;const fs=[...e.target.files],id=e.target.dataset.id;e.target.value="";if(fs.length)auFoto(id,fs)});
+async function auFoto(id,files){const a=S.aulas[id];if(!a||!SAMPLE||AU.busy)return;
+  let lim=0;try{const L=await SAMPLE.limits();lim=L&&L.images?Math.min(L.images.maxCount||0,4):0}catch{}
+  if(!lim){toast("O Claude não consegue ver fotos nesta página. Abra pelo claude.ai no navegador.");return}
+  toast("Preparando a foto…");const imgs=[];
+  for(const f of files.slice(0,lim)){try{imgs.push(await toJpeg(f,2000))}catch{const nf=await normFile(f);if(!nf.err&&nf.type.startsWith("image/"))imgs.push(nf.blob)}}
+  if(!imgs.length){toast("Não consegui abrir essa foto. Tente de novo ou mande um print.");return}
+  const ids=[];if(assets){for(const b of imgs){try{const r=await assets.upload(b,{type:"image/jpeg"});ids.push(r.id)}catch{}}}
+  const ta=$("#auTxt"),obs=ta?ta.value.trim().slice(0,1000):"";if(ta)ta.value="";document.activeElement&&document.activeElement.blur();
+  const msg={r:"eu",t:obs,foto:1,d:dkey()};if(ids.length)msg.img=ids;
+  AU.fotos=AU.fotos||{};AU.fotos[id]=imgs;
+  const a1=S.aulas[id]||a;S.aulas[id]={...a1,msgs:[...a1.msgs,msg]};put("aulas",id,S.aulas[id]);auCall(id,imgs)}
+
+// ---------- foto: se o app não abrir a câmera/galeria, oferece colar a foto ----------
+document.addEventListener("click",e=>{const l=e.target.closest(".fotobtn");if(!l)return;if(e.target.tagName==="INPUT"){e.stopPropagation();return}
+  if(AU.busy||DV.busy){e.preventDefault();toast("Espere o Claude terminar a resposta");return}
+  e.stopPropagation();
+  const grp=l.closest(".fotobtns");let saiu=false;const off=()=>{saiu=true};window.addEventListener("blur",off,{once:true});document.addEventListener("visibilitychange",off,{once:true});
+  setTimeout(()=>{window.removeEventListener("blur",off);document.removeEventListener("visibilitychange",off);if(saiu||!grp||!grp.isConnected)return;
+    if(grp.dataset.help)return;grp.dataset.help=1;
+    grp.parentElement.insertAdjacentHTML("afterend",`<div class="banner fotohelp" style="margin-top:8px"><b>A câmera não abriu.</b> Este app não deixa a página abrir a câmera ou a galeria. Outras formas:<ul style="margin:6px 0 0;padding-left:16px"><li>Tire a foto pela câmera do celular, abra na galeria, toque em <b>compartilhar → copiar</b>, depois toque e segure no campo de resposta acima e escolha <b>Colar</b>.</li><li>Ou abra a Central pelo navegador do celular (Chrome), no claude.ai: lá a câmera abre.</li></ul></div>`)},1500)},true);
+document.addEventListener("paste",e=>{const t=e.target;if(!t||!(t.id==="auTxt"||t.id==="dvTxt"))return;
+  const fs=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();
+  if(t.id==="auTxt"){const g=t.closest(".au-box")&&t.closest(".au-box").querySelector(".fotobtns");const id=g&&g.dataset.id;if(id)auFoto(id,fs)}
+  else{const box=t.closest(".dv");if(box)dvFoto(box,fs)}});
 
 // ---------- início ----------
 go(location.hash.slice(1)||"inicio");
